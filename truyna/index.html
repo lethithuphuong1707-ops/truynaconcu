@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>concuu.exe | Bounty 200K VNĐ - Developer & BoxPVP</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            breeze: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              900: '#0c4a6e',
+            },
+            darkbg: '#090d16',
+            cardbg: '#111827',
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-darkbg text-slate-200 font-sans antialiased selection:bg-breeze-500 selection:text-white overflow-x-hidden relative">
+
+  <!-- Background Ambient Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-breeze-500/15 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-40 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Toast Notification (Thay thế cho alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-darkbg/80 border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-breeze-400 to-indigo-600 flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-breeze-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-skull-crossbones text-sm"></i>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-white font-mono">
+          concuu<span class="text-breeze-400">.exe</span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+        <a href="#bounty" class="text-rose-400 hover:text-rose-300 font-semibold transition-colors"><i class="fa-solid fa-crosshairs mr-1"></i>Truy nã 200K</a>
+        <a href="#rewards" class="text-amber-400 hover:text-amber-300 font-semibold transition-colors"><i class="fa-solid fa-gift mr-1"></i>Quà tặng kèm</a>
+        <a href="#warrant-table" class="hover:text-breeze-400 transition-colors"><i class="fa-solid fa-file-shield mr-1"></i>Bảng lệnh truy nã</a>
+        <a href="#contact" class="hover:text-breeze-400 transition-colors">Liên hệ</a>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <!-- Quick Edit Toggle Button -->
+        <button id="toggle-edit-btn" onclick="toggleEditMode()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all shadow-sm" title="Bật/tắt chế độ chỉnh sửa trực tiếp nội dung">
+          <i id="edit-icon" class="fa-solid fa-pen-to-square text-breeze-400"></i>
+          <span id="edit-btn-text">Chỉnh sửa nhanh</span>
+        </button>
+
+        <!-- Reset Data Button (Chỉ hiện khi đang bật chế độ sửa) -->
+        <button id="reset-data-btn" onclick="resetProfileData()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-all" title="Khôi phục nội dung mặc định">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden sm:inline">Mặc định</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Edit Mode Banner Notice -->
+  <div id="edit-banner" class="hidden bg-breeze-900/60 border-b border-breeze-500/30 text-breeze-200 text-xs sm:text-sm py-2.5 px-4 text-center backdrop-blur-sm">
+    <i class="fa-solid fa-circle-info mr-1.5 text-breeze-400"></i>
+    <strong>Chế độ chỉnh sửa đang bật:</strong> Nhấp trực tiếp vào bất kỳ đoạn văn bản nào có viền nét đứt để thay đổi nội dung. Mọi thay đổi được tự động lưu vào trình duyệt!
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16 sm:space-y-20">
+
+    <!-- 1. HERO SECTION -->
+    <section class="flex flex-col-reverse md:flex-row items-center justify-between gap-10 pt-2">
+      <!-- Left Info -->
+      <div class="flex-1 text-center md:text-left space-y-5">
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-950/80 border border-rose-500/40 text-xs font-mono text-rose-300 shadow-inner">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+          </span>
+          <span data-editable="statusText">WANTED ALL SERVERS • Truy nã mọi server</span>
+        </div>
+
+        <!-- Name & Handle -->
+        <div class="space-y-1">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+            Lệnh truy nã <br class="hidden sm:inline" />
+            <span data-editable="displayName" class="font-mono bg-gradient-to-r from-breeze-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">concuu.exe</span>
+          </h1>
+          <p class="text-base sm:text-lg font-mono text-slate-400">
+            ingame_aliases: <span data-editable="aliasName" class="text-slate-200 font-semibold">concuu.exe &amp; concuu</span>
+          </p>
+        </div>
+
+        <!-- Typing Effect Role -->
+        <div class="h-8 flex items-center justify-center md:justify-start font-mono text-base sm:text-xl text-breeze-400">
+          <span class="text-slate-500 mr-2">&gt;</span>
+          <span id="typing-text" class="font-semibold"></span>
+          <span class="inline-block w-2.5 h-5 bg-breeze-400 ml-1 animate-pulse"></span>
+        </div>
+
+        <!-- Short Tagline -->
+        <p data-editable="heroBio" class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto md:mx-0 leading-relaxed">
+          Mục tiêu bị <strong class="text-rose-400">truy nã trên mọi server Minecraft</strong>. Ai săn hạ được nhận ngay <strong>200.000 VNĐ chuyển khoản</strong> kèm trọn bộ quà độc quyền từ TrungAuth. Đủ bản lĩnh thì vào săn!
+        </p>
+
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+          <button onclick="copyDiscordTag()" class="flex items-center gap-2.5 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+            <i class="fa-brands fa-discord text-lg"></i>
+            <span>Discord nhận kèo: <span id="discord-tag-display" data-editable="discordTag" class="font-mono">basanboxpvp</span></span>
+            <i class="fa-regular fa-copy text-indigo-200 text-xs ml-1"></i>
+          </button>
+
+          <a href="#rewards" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold text-sm border border-rose-500/40 transition-all">
+            <i class="fa-solid fa-gift text-amber-400"></i>
+            <span>Xem 200K + 3 Quà tặng</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Avatar / Gaming Emblem -->
+      <div class="relative flex-shrink-0 animate-float">
+        <div class="w-48 h-48 sm:w-60 sm:h-60 rounded-3xl bg-gradient-to-tr from-breeze-500 via-cyan-400 to-indigo-600 p-1 shadow-2xl shadow-breeze-500/20 rotate-3 hover:rotate-0 transition-transform duration-300">
+          <div class="w-full h-full bg-slate-900 rounded-[22px] flex flex-col items-center justify-center relative overflow-hidden">
+            <!-- Decorative Grid inside Avatar -->
+            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            
+            <!-- Stylized Sheep/Cyber Glitch Avatar SVG for concuu.exe -->
+            <svg class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_0_15px_rgba(56,189,248,0.5)] z-10" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Fluffy Cyber Wool Frame -->
+              <rect x="22" y="22" width="76" height="76" rx="18" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/>
+              <!-- Wool Top Crest -->
+              <path d="M26 36C26 28.268 32.268 22 40 22H80C87.732 22 94 28.268 94 36V46H26V36Z" fill="#E2E8F0" fill-opacity="0.15"/>
+              <!-- Cute/Cyber Ears -->
+              <rect x="14" y="46" width="8" height="16" rx="3" fill="#38BDF8"/>
+              <rect x="98" y="46" width="8" height="16" rx="3" fill="#38BDF8"/>
+              <!-- Cyber Visor / Eyes -->
+              <rect x="34" y="52" width="20" height="11" rx="3" fill="#38BDF8"/>
+              <rect x="66" y="52" width="20" height="11" rx="3" fill="#38BDF8"/>
+              <!-- Eye Glow -->
+              <rect x="38" y="54" width="6" height="5" rx="1" fill="#FFFFFF"/>
+              <rect x="70" y="54" width="6" height="5" rx="1" fill="#FFFFFF"/>
+              <!-- Glitch Mouth / Snout -->
+              <rect x="48" y="72" width="24" height="10" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+              <path d="M55 77H65" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+
+            <span class="mt-2 font-mono text-xs font-bold tracking-widest text-breeze-400 uppercase z-10">CONCUU.EXE</span>
+          </div>
+        </div>
+
+        <!-- Floating Stat Badges -->
+        <div class="absolute -bottom-3 -left-4 bg-slate-900/95 backdrop-blur border border-rose-500/60 px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-crosshairs text-rose-400 text-xs"></i>
+          <span class="text-xs font-mono font-bold text-amber-300">200K + 3 Quà</span>
+        </div>
+        <div class="absolute -top-3 -right-3 bg-slate-900/95 backdrop-blur border border-rose-500/50 px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-globe text-rose-400 text-xs"></i>
+          <span class="text-xs font-mono font-semibold text-rose-200">Mọi Server</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. WANTED BOUNTY BANNER (SĂN THƯỞNG 200.000 VNĐ) -->
+    <section id="bounty" class="scroll-mt-24">
+      <div class="relative rounded-3xl bg-gradient-to-br from-rose-950/90 via-slate-900 to-amber-950/50 border-2 border-rose-500/60 p-6 sm:p-8 shadow-2xl shadow-rose-950/50 overflow-hidden">
+        <!-- Decorative Wanted Stripes & Glow -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-4 right-4 hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-xs font-bold tracking-wider uppercase">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+          WANTED ALL SERVERS
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <!-- Left Bounty Info -->
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-amber-400 font-mono text-xs sm:text-sm font-bold uppercase tracking-widest">
+              <i class="fa-solid fa-skull-crossbones"></i>
+              <span>SỰ KIỆN SĂN THƯỞNG MỌI SERVER MINECRAFT</span>
+            </div>
+
+            <h2 data-editable="bountyHeadline" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Ai săn được <span class="text-rose-400 font-mono">concuu.exe</span> (hoặc <span class="text-rose-400 font-mono">concuu</span>) nhận ngay <span class="bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 bg-clip-text text-transparent">200.000 VNĐ</span> chuyển khoản!
+            </h2>
+
+            <p data-editable="bountyDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Áp dụng trên <strong>tất cả các server Minecraft</strong> có mặt đối tượng <strong>Duy (sinh năm 2011)</strong> dưới tên nhân vật <code class="px-1.5 py-0.5 rounded bg-slate-800 text-rose-300 font-mono text-xs">concuu.exe</code> hoặc <code class="px-1.5 py-0.5 rounded bg-slate-800 text-rose-300 font-mono text-xs">concuu</code>. Hạ gục xanh chín, quay video hoặc chụp ảnh bằng chứng rõ nét rồi gửi về Discord để nhận tiền mặt kèm trọn bộ 3 quà tặng bên dưới!
+            </p>
+          </div>
+
+          <!-- Right Reward Box -->
+          <div class="flex-shrink-0 bg-slate-950/90 border border-amber-400/50 rounded-2xl p-5 text-center sm:min-w-[260px] shadow-xl">
+            <p class="text-xs font-mono uppercase tracking-wider text-slate-400">Tiền thưởng nóng</p>
+            <p data-editable="bountyAmount" class="text-3xl sm:text-4xl font-black font-mono text-amber-400 my-1 tracking-tight">200.000 VNĐ</p>
+            <div class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg mb-4">
+              <i class="fa-solid fa-building-columns"></i>
+              <span data-editable="bountyMethod">Chuyển khoản ngân hàng + 3 Quà</span>
+            </div>
+
+            <button onclick="copyDiscordTag()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-brands fa-discord"></i>
+              <span>Gửi bằng chứng: <span id="bounty-discord-tag" class="font-mono">basanboxpvp</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BONUS GIFTS SECTION (QUÀ TẶNG KÈM KHI SĂN ĐƯỢC) -->
+    <section id="rewards" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-semibold">
+            <i class="fa-solid fa-gift mr-1"></i>Bonus Rewards • Độc Quyền Thợ Săn
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Quà Tặng Kèm Khi Săn Được</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400">Nhận trọn bộ 3 phần quà này ngay cùng 200.000 VNĐ tiền mặt</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Gift #01 -->
+        <div class="group bg-cardbg/90 border border-amber-500/30 hover:border-amber-400 rounded-3xl p-6 flex flex-col justify-between transition-all hover:-translate-y-1 shadow-lg relative overflow-hidden">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">
+                QUÀ TẶNG #01
+              </span>
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-coins"></i>
+              </div>
+            </div>
+
+            <div>
+              <h3 data-editable="gift1Title" class="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+                Mod Tiền by TrungAuth
+              </h3>
+              <p data-editable="gift1Desc" class="text-slate-400 text-sm mt-2 leading-relaxed">
+                Bản Mod Tiền độc quyền được phát triển bởi <strong class="text-slate-200">TrungAuth</strong>, tối ưu mượt mà, giao diện trực quan hỗ trợ theo dõi số dư và giao dịch cực tiện lợi khi chiến game.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-5 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-amber-400">
+            <span>Author: TrungAuth</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/10">Exclusive Mod</span>
+          </div>
+        </div>
+
+        <!-- Gift #02 -->
+        <div class="group bg-cardbg/90 border border-breeze-500/30 hover:border-breeze-400 rounded-3xl p-6 flex flex-col justify-between transition-all hover:-translate-y-1 shadow-lg relative overflow-hidden">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-breeze-500/15 border border-breeze-500/40 text-breeze-300 font-mono text-xs font-bold">
+                QUÀ TẶNG #02
+              </span>
+              <div class="w-10 h-10 rounded-xl bg-breeze-500/10 text-breeze-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-palette"></i>
+              </div>
+            </div>
+
+            <div>
+              <h3 data-editable="gift2Title" class="text-xl font-bold text-white group-hover:text-breeze-300 transition-colors">
+                Thiết kế Pack riêng cho người săn được concuu.exe
+              </h3>
+              <p data-editable="gift2Desc" class="text-slate-400 text-sm mt-2 leading-relaxed">
+                Làm riêng một bộ Texture Pack PvP/BoxPVP mang dấu ấn cá nhân của chính bạn (tùy chỉnh kiếm, giáp, totem, bầu trời, hiệu ứng đánh và tối ưu max FPS).
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-5 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-breeze-400">
+            <span>1-of-1 Custom Pack</span>
+            <span class="px-2 py-0.5 rounded bg-breeze-500/10">Theo yêu cầu</span>
+          </div>
+        </div>
+
+        <!-- Gift #03 -->
+        <div class="group bg-cardbg/90 border border-indigo-500/30 hover:border-indigo-400 rounded-3xl p-6 flex flex-col justify-between transition-all hover:-translate-y-1 shadow-lg relative overflow-hidden">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 font-mono text-xs font-bold">
+                QUÀ TẶNG #03
+              </span>
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-sliders"></i>
+              </div>
+            </div>
+
+            <div>
+              <h3 data-editable="gift3Title" class="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
+                Config Dawn tự làm theo yêu cầu
+              </h3>
+              <p data-editable="gift3Desc" class="text-slate-400 text-sm mt-2 leading-relaxed">
+                Tự tay tinh chỉnh và thiết lập bộ <strong class="text-slate-200">Config Dawn</strong> chuẩn mực theo đúng phong cách chơi, cấu hình máy và server bạn đang tham gia.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-5 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-indigo-400">
+            <span>Custom Config</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/10">Chuẩn PvP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WANTED WARRANT TABLE (BẢNG LỆNH TRUY NÃ CHI TIẾT) -->
+    <section id="warrant-table" class="scroll-mt-24">
+      <div class="bg-cardbg/90 backdrop-blur-md border border-rose-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <!-- Subtle Red Threat Glow -->
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 relative z-10">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400 shadow-inner">
+              <i class="fa-solid fa-file-signature text-xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Bảng Lệnh Truy Nã Chính Thức</h2>
+              <p class="text-xs font-mono text-rose-400">~/wanted_warrant/target_duy_2011.db</p>
+            </div>
+          </div>
+
+          <span class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-950/90 border border-rose-500/50 text-xs font-mono font-bold text-rose-300">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+            LỆNH TRUY NÃ TOÀN SERVER
+          </span>
+        </div>
+
+        <!-- Structured Wanted Table -->
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/75 relative z-10">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900/95 border-b border-slate-800 text-xs font-mono uppercase tracking-wider text-slate-400">
+                <th class="py-3.5 px-4 sm:px-6 w-2/5 sm:w-1/3">Hạng mục hồ sơ</th>
+                <th class="py-3.5 px-4 sm:px-6">Thông tin đối tượng truy nã</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-sm sm:text-base">
+              <!-- Row 1: In-game Names -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-gamepad text-breeze-400 mr-2"></i>Tên nhân vật (In-game)
+                </td>
+                <td class="py-4 px-4 sm:px-6 font-mono font-bold text-white">
+                  <span data-editable="warrantIgn1" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300">concuu.exe</span>
+                  <span class="mx-1.5 text-slate-500">&amp;</span>
+                  <span data-editable="warrantIgn2" class="px-2.5 py-1 rounded-lg bg-breeze-500/15 border border-breeze-500/40 text-breeze-300">concuu</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: Real Name -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-id-card text-indigo-400 mr-2"></i>Tên thật
+                </td>
+                <td data-editable="warrantRealName" class="py-4 px-4 sm:px-6 font-bold text-white text-base sm:text-lg">
+                  Duy
+                </td>
+              </tr>
+
+              <!-- Row 3: Birth Year -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-cake-candles text-cyan-400 mr-2"></i>Năm sinh
+                </td>
+                <td data-editable="warrantBirthYear" class="py-4 px-4 sm:px-6 font-mono font-bold text-cyan-300 text-base sm:text-lg">
+                  2011
+                </td>
+              </tr>
+
+              <!-- Row 4: Bounty Reward -->
+              <tr class="hover:bg-slate-900/50 transition-colors bg-amber-500/5">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-sack-dollar text-amber-400 mr-2"></i>Mức tiền thưởng
+                </td>
+                <td class="py-4 px-4 sm:px-6">
+                  <span data-editable="warrantReward" class="font-mono font-black text-amber-400 text-base sm:text-lg">200.000 VNĐ</span>
+                  <span class="block sm:inline sm:ml-2 text-xs text-emerald-400 font-medium">(Chuyển khoản ngân hàng + 3 Quà tặng kèm)</span>
+                </td>
+              </tr>
+
+              <!-- Row 5: Jurisdiction -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-globe text-rose-400 mr-2"></i>Phạm vi truy nã
+                </td>
+                <td data-editable="warrantScope" class="py-4 px-4 sm:px-6 font-semibold text-slate-200">
+                  Truy nã mọi server Minecraft
+                </td>
+              </tr>
+
+              <!-- Row 6: Threat Level -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-skull text-rose-500 mr-2"></i>Mức độ nguy hiểm
+                </td>
+                <td class="py-4 px-4 sm:px-6">
+                  <span data-editable="statDangerLevel" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 font-mono font-extrabold text-xs sm:text-sm text-rose-400">
+                    CỰC CAO (RANK S+)
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 7: Status -->
+              <tr class="hover:bg-slate-900/50 transition-colors">
+                <td class="py-4 px-4 sm:px-6 font-mono text-xs sm:text-sm text-slate-400">
+                  <i class="fa-solid fa-crosshairs text-emerald-400 mr-2"></i>Trạng thái hiện tại
+                </td>
+                <td class="py-4 px-4 sm:px-6">
+                  <span class="inline-flex items-center gap-2 font-semibold text-amber-300 text-sm sm:text-base">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                    <span data-editable="statSpecialty">Đang lẩn trốn / Sẵn sàng PvP</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Warrant Note -->
+        <p data-editable="warrantNote" class="mt-4 text-xs sm:text-sm text-slate-400 leading-relaxed relative z-10">
+          <strong class="text-rose-400">Lưu ý cho thợ săn:</strong> Đối tượng <strong class="text-white">Duy (2011)</strong> thường xuyên đổi giữa 2 tài khoản <code class="text-rose-300 font-mono">concuu.exe</code> và <code class="text-breeze-300 font-mono">concuu</code> khi nhảy server. Cả 2 tên nhân vật đều hợp lệ để nhận đủ <strong class="text-amber-300">200.000 VNĐ</strong> và trọn bộ 3 quà tặng!
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT & SOCIAL LINKS SECTION -->
+    <section id="contact" class="scroll-mt-24">
+      <div class="bg-gradient-to-br from-slate-900 via-cardbg to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+        <!-- Decorative Top Line -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent via-breeze-400 to-transparent"></div>
+
+        <div class="space-y-2 max-w-lg mx-auto">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Kết nối &amp; Nhận thưởng</h2>
+          <p data-editable="contactSubtitle" class="text-slate-400 text-sm sm:text-base">
+            Săn được <strong>concuu.exe</strong> ở bất kỳ server nào và muốn nhận <strong>200.000 VNĐ chuyển khoản</strong> cùng 3 phần quà độc quyền? Liên hệ ngay qua kênh Discord duy nhất bên dưới!
+          </p>
+        </div>
+
+        <!-- Single Centered Discord Copy Card -->
+        <div class="max-w-md mx-auto pt-2">
+          <!-- Discord Copy Card -->
+          <button onclick="copyDiscordTag()" class="w-full group p-4 sm:p-5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 hover:border-indigo-400 flex items-center justify-between transition-all text-left shadow-lg shadow-indigo-950/30 active:scale-95">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-brands fa-discord"></i>
+              </div>
+              <div>
+                <p class="text-xs text-indigo-300 font-medium">Discord nhận bằng chứng (Nhấn để copy)</p>
+                <p id="discord-card-tag" class="text-base font-mono font-bold text-white">basanboxpvp</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-indigo-300 group-hover:text-white transition-colors">
+              <span class="text-xs font-mono hidden sm:inline">Copy</span>
+              <i class="fa-regular fa-copy text-lg group-hover:scale-110 transition-transform"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-slate-800/80 py-8 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 font-mono">
+      <p>© 2026 <span class="text-slate-300 font-semibold">concuu.exe</span>. All rights reserved.</p>
+      <p>Global Bounty: <span class="text-amber-400 font-semibold">200.000 VNĐ + 3 Quà tặng kèm</span></p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // ==========================================
+    // 1. HIỆU ỨNG GÕ CHỮ (TYPING EFFECT)
+    // ==========================================
+    const roles = [
+      "Truy nã mọi server: 200.000 VNĐ",
+      "Tặng kèm: Mod Tiền by TrungAuth",
+      "Tặng kèm: Pack riêng & Config Dawn",
+      "BoxPVP Fighter & Server Dev"
+    ];
+    let roleIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typingElement = document.getElementById("typing-text");
+
+    function typeEffect() {
+      const currentRole = roles[roleIndex];
+      
+      if (isDeleting) {
+        typingElement.textContent = currentRole.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typingElement.textContent = currentRole.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typeSpeed = isDeleting ? 45 : 90;
+
+      if (!isDeleting && charIndex === currentRole.length) {
+        typeSpeed = 1800; // Dừng lại khi gõ xong 1 từ
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+        typeSpeed = 400;
+      }
+
+      setTimeout(typeEffect, typeSpeed);
+    }
+
+    // ==========================================
+    // 2. THÔNG BÁO TOAST & SAO CHÉP DISCORD TAG
+    // ==========================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const iconClass = type === 'success' 
+        ? 'fa-solid fa-circle-check text-emerald-400' 
+        : 'fa-solid fa-circle-info text-breeze-400';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-slate-100 text-sm shadow-2xl transform transition-all duration-300 translate-y-4 opacity-0`;
+      toast.innerHTML = `
+        <i class="${iconClass} text-base"></i>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      // Animation in
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      // Auto remove after 3s
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function copyDiscordTag() {
+      const tagElement = document.getElementById('discord-tag-display');
+      const discordTag = tagElement ? tagElement.textContent.trim() : 'basanboxpvp';
+
+      // Sử dụng document.execCommand('copy') tương thích tốt trong mọi môi trường iframe
+      const tempInput = document.createElement('input');
+      tempInput.value = discordTag;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Đã sao chép Discord Tag: <strong>${discordTag}</strong>`);
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen thủ công.', 'info');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // ==========================================
+    // 3. CHẾ ĐỘ CHỈNH SỬA NHANH & LƯU TRỮ LOCAL
+    // ==========================================
+    const STORAGE_KEY = 'concuu_exe_portfolio_data_v4';
+    let isEditMode = false;
+    const defaultContent = {};
+
+    // Lưu trữ nội dung gốc ban đầu
+    function cacheDefaultContent() {
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-editable');
+        defaultContent[key] = el.innerHTML;
+      });
+    }
+
+    // Tải nội dung đã chỉnh sửa từ localStorage nếu có
+    function loadSavedContent() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          document.querySelectorAll('[data-editable]').forEach(el => {
+            const key = el.getAttribute('data-editable');
+            if (parsed[key] !== undefined) {
+              el.innerHTML = parsed[key];
+            }
+          });
+          syncDiscordCardText();
+        }
+      } catch (e) {
+        console.warn('Lỗi đọc dữ liệu lưu trữ:', e);
+      }
+    }
+
+    // Lưu nội dung hiện tại vào localStorage
+    function saveCurrentContent() {
+      try {
+        const dataToSave = {};
+        document.querySelectorAll('[data-editable]').forEach(el => {
+          const key = el.getAttribute('data-editable');
+          dataToSave[key] = el.innerHTML;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+        syncDiscordCardText();
+      } catch (e) {
+        console.warn('Không thể lưu vào localStorage:', e);
+      }
+    }
+
+    // Đồng bộ Discord tag giữa nút Hero, khung Truy nã và thẻ Contact
+    function syncDiscordCardText() {
+      const heroTag = document.getElementById('discord-tag-display');
+      const cardTag = document.getElementById('discord-card-tag');
+      const bountyTag = document.getElementById('bounty-discord-tag');
+      const currentTag = heroTag ? heroTag.textContent.trim() : 'basanboxpvp';
+      if (cardTag) {
+        cardTag.textContent = currentTag;
+      }
+      if (bountyTag) {
+        bountyTag.textContent = currentTag;
+      }
+    }
+
+    // Bật / Tắt chế độ chỉnh sửa trực tiếp
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const editables = document.querySelectorAll('[data-editable]');
+      const btnText = document.getElementById('edit-btn-text');
+      const editIcon = document.getElementById('edit-icon');
+      const editBtn = document.getElementById('toggle-edit-btn');
+      const resetBtn = document.getElementById('reset-data-btn');
+      const banner = document.getElementById('edit-banner');
+
+      if (isEditMode) {
+        editables.forEach(el => {
+          el.setAttribute('contenteditable', 'true');
+          el.classList.add('outline-dashed', 'outline-1', 'outline-breeze-400/70', 'bg-breeze-500/5', 'rounded', 'px-1', 'focus:outline-solid', 'focus:outline-breeze-400');
+          el.addEventListener('input', saveCurrentContent);
+        });
+
+        btnText.textContent = 'Hoàn tất sửa';
+        editIcon.className = 'fa-solid fa-check text-emerald-400';
+        editBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
+        resetBtn.classList.remove('hidden');
+        resetBtn.classList.add('flex');
+        banner.classList.remove('hidden');
+        showToast('Đã bật chế độ chỉnh sửa trực tiếp!', 'info');
+      } else {
+        editables.forEach(el => {
+          el.removeAttribute('contenteditable');
+          el.classList.remove('outline-dashed', 'outline-1', 'outline-breeze-400/70', 'bg-breeze-500/5', 'rounded', 'px-1', 'focus:outline-solid', 'focus:outline-breeze-400');
+          el.removeEventListener('input', saveCurrentContent);
+        });
+
+        saveCurrentContent();
+        btnText.textContent = 'Chỉnh sửa nhanh';
+        editIcon.className = 'fa-solid fa-pen-to-square text-breeze-400';
+        editBtn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
+        resetBtn.classList.add('hidden');
+        resetBtn.classList.remove('flex');
+        banner.classList.add('hidden');
+        showToast('Đã lưu các thay đổi của bạn!');
+      }
+    }
+
+    // Khôi phục nội dung mặc định
+    function resetProfileData() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.getAttribute('data-editable');
+        if (defaultContent[key] !== undefined) {
+          el.innerHTML = defaultContent[key];
+        }
+      });
+      syncDiscordCardText();
+      showToast('Đã khôi phục toàn bộ nội dung về mặc định!', 'info');
+    }
+
+    // Khởi chạy khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      cacheDefaultContent();
+      loadSavedContent();
+      typeEffect();
+    });
+  </script>
+</body>
+</html>
